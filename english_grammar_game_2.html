@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>🌟 英语语法星球 - Grammar Galaxy</title>
+<style>
+/* ============================================
+   CSS变量 & 全局重置
+   ============================================ */
+:root {
+  --sky: #e8f4fd;
+  --cloud: #ffffff;
+  --sun: #ffd166;
+  --sun-deep: #f4a226;
+  --mint: #06d6a0;
+  --mint-deep: #05b386;
+  --coral: #ff6b6b;
+  --coral-deep: #e05555;
+  --lavender: #c77dff;
+  --lavender-deep: #9d4edd;
+  --blue: #4cc9f0;
+  --blue-deep: #2b9fd9;
+  --pink: #ff9ecd;
+  --pink-deep: #e07aaa;
+  --text-dark: #2d3436;
+  --text-mid: #636e72;
+  --text-light: #b2bec3;
+  --card-bg: rgba(255,255,255,0.92);
+  --shadow-soft: 0 8px 32px rgba(0,0,0,0.10);
+  --shadow-card: 0 4px 20px rgba(0,0,0,0.08);
+  --radius-big: 28px;
+  --radius-mid: 18px;
+  --radius-btn: 50px;
+  --font-main: 'Comic Sans MS', 'Chalkboard SE', 'Comic Sans', cursive, sans-serif;
+  --font-score: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%; height: 100%;
+  font-family: var(--font-main);
+  background: var(--sky);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+/* 流动背景 */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,209,102,0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 90%, rgba(6,214,160,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 30%, rgba(196,125,255,0.12) 0%, transparent 40%),
+    linear-gradient(160deg, #e8f4fd 0%, #d4eefa 50%, #e0f5ef 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ============================================
+   浮动云朵装饰
+   ============================================ */
+.clouds {
+  position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+}
+.cloud {
+  position: absolute;
+  background: rgba(255,255,255,0.7);
+  border-radius: 50px;
+  animation: floatCloud linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: '';
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+@keyframes floatCloud {
+  from { transform: translateX(-200px); }
+  to { transform: translateX(calc(100vw + 200px)); }
+}
+
+/* ============================================
+   主容器
+   ============================================ */
+#app {
+  position: relative; z-index: 2;
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* ============================================
+   页面系统 (screen)
+   ============================================ */
+.screen {
+  display: none;
+  flex-direction: column;
+  width: 100%; height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 0 20px 0;
+}
+.screen.active { display: flex; }
+
+/* ============================================
+   顶部导航栏
+   ============================================ */
+.top-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 24px 12px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 2px solid rgba(255,255,255,0.8);
+}
+.top-bar .logo {
+  font-size: 26px; font-weight: 900;
+  background: linear-gradient(135deg, var(--sun-deep), var(--coral), var(--lavender));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.top-bar .stats-row {
+  display: flex; gap: 14px; align-items: center;
+}
+.stat-chip {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--card-bg);
+  border-radius: var(--radius-btn);
+  padding: 8px 16px;
+  font-size: 18px; font-weight: 700;
+  box-shadow: var(--shadow-card);
+  border: 2px solid rgba(255,255,255,0.9);
+}
+
+/* ============================================
+   底部导航
+   ============================================ */
+.bottom-nav {
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 10px 10px 14px;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(12px);
+  border-top: 2px solid rgba(255,255,255,0.9);
+  position: fixed; bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 20px;
+  border-radius: var(--radius-mid);
+  border: none; background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 80px;
+}
+.nav-btn .nav-icon { font-size: 28px; }
+.nav-btn .nav-label { font-size: 14px; color: var(--text-mid); font-weight: 600; }
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--sun) 0%, var(--coral) 100%);
+  box-shadow: 0 4px 16px rgba(255,107,107,0.35);
+}
+.nav-btn.active .nav-label { color: white; }
+.nav-btn:active { transform: scale(0.94); }
+
+/* ============================================
+   卡片样式
+   ============================================ */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius-big);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  border: 2px solid rgba(255,255,255,0.9);
+}
+
+/* ============================================
+   按钮样式
+   ============================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 18px 36px;
+  border-radius: var(--radius-btn);
+  border: none; cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 20px; font-weight: 700;
+  transition: all 0.18s;
+  min-height: 64px;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.95); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--mint) 0%, var(--blue) 100%);
+  color: white;
+  box-shadow: 0 6px 20px rgba(6,214,160,0.4);
+}
+.btn-sun {
+  background: linear-gradient(135deg, var(--sun) 0%, var(--sun-deep) 100%);
+  color: white;
+  box-shadow: 0 6px 20px rgba(255,209,102,0.45);
+}
+.btn-coral {
+  background: linear-gradient(135deg, var(--coral) 0%, var(--coral-deep) 100%);
+  color: white;
+  box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+}
+.btn-lavender {
+  background: linear-gradient(135deg, var(--lavender) 0%, var(--lavender-deep) 100%);
+  color: white;
+  box-shadow: 0 6px 20px rgba(199,125,255,0.4);
+}
+.btn-outline {
+  background: rgba(255,255,255,0.8);
+  color: var(--text-dark);
+  box-shadow: var(--shadow-card);
+  border: 2px solid rgba(255,255,255,0.9);
+}
+
+.btn-big {
+  font-size: 24px;
+  padding: 22px 48px;
+  min-height: 78px;
+}
+
+/* ============================================
+   主页 (Home Screen)
+   ============================================ */
+#screen-home {
+  padding-bottom: 100px;
+}
+
+.home-hero {
+  text-align: center;
+  padding: 30px 24px 20px;
+}
+.home-hero .hero-emoji {
+  font-size: 80px;
+  display: block;
+  animation: bounce 2s ease-in-out infinite;
+  margin-bottom: 10px;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.home-hero h1 {
+  font-size: 36px; font-weight: 900;
+  background: linear-gradient(135deg, var(--coral-deep), var(--lavender-deep));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.home-hero p {
+  font-size: 18px; color: var(--text-mid);
+  margin-bottom: 20px;
+}
+
+/* 每日签到横幅 */
+.checkin-banner {
+  margin: 0 20px 20px;
+  background: linear-gradient(135deg, var(--sun) 0%, var(--coral) 60%, var(--pink) 100%);
+  border-radius: var(--radius-big);
+  padding: 22px 26px;
+  color: white;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 8px 28px rgba(255,107,107,0.35);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.checkin-banner:active { transform: scale(0.98); }
+.checkin-banner .cb-left h3 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+.checkin-banner .cb-left p { font-size: 15px; opacity: 0.9; }
+.checkin-banner .cb-right { font-size: 60px; }
+.checkin-banner.done { opacity: 0.7; cursor: default; }
+
+/* 章节卡片列表 */
+.section-title {
+  font-size: 22px; font-weight: 900; color: var(--text-dark);
+  padding: 0 24px 14px;
+  margin-top: 8px;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.chapter-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-big);
+  padding: 24px 18px;
+  box-shadow: var(--shadow-card);
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.chapter-card:active { transform: scale(0.96); }
+.chapter-card.locked { opacity: 0.55; cursor: not-allowed; }
+.chapter-card.completed { border-color: var(--mint); }
+.chapter-card .ch-emoji { font-size: 48px; margin-bottom: 10px; display: block; }
+.chapter-card .ch-title { font-size: 17px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px; }
+.chapter-card .ch-subtitle { font-size: 13px; color: var(--text-mid); margin-bottom: 10px; }
+.chapter-card .ch-stars { font-size: 18px; }
+.chapter-card .lock-icon {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 22px;
+}
+.chapter-card .ch-progress {
+  height: 6px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 10px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.chapter-card .ch-progress-bar {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--mint), var(--blue));
+  transition: width 0.5s ease;
+}
+
+/* ============================================
+   关卡游戏界面 (Quiz Screen)
+   ============================================ */
+#screen-quiz {
+  padding-bottom: 20px;
+}
+
+.quiz-header {
+  padding: 16px 24px 12px;
+  background: rgba(255,255,255,0.6);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid rgba(255,255,255,0.8);
+}
+.quiz-header .qh-top {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.quiz-header .qh-title {
+  font-size: 20px; font-weight: 800; color: var(--text-dark);
+}
+.quiz-header .qh-back {
+  font-size: 26px; cursor: pointer; padding: 4px 8px;
+}
+.quiz-header .qh-lives {
+  font-size: 24px; letter-spacing: 4px;
+}
+
+/* 进度条 */
+.progress-bar-container {
+  height: 12px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--mint), var(--blue));
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+
+/* 题目卡片 */
+.quiz-body {
+  flex: 1;
+  padding: 20px 22px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+
+.question-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-big);
+  padding: 28px 24px;
+  box-shadow: var(--shadow-soft);
+  border: 3px solid rgba(255,255,255,0.9);
+  text-align: center;
+}
+.question-card .q-type-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--lavender), var(--lavender-deep));
+  color: white;
+  border-radius: var(--radius-btn);
+  padding: 6px 18px;
+  font-size: 14px; font-weight: 700;
+  margin-bottom: 16px;
+}
+.question-card .q-sentence {
+  font-size: 26px; font-weight: 800; color: var(--text-dark);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.question-card .q-hint {
+  font-size: 17px; color: var(--text-mid);
+  margin-top: 8px;
+}
+.q-blank {
+  display: inline-block;
+  min-width: 80px;
+  border-bottom: 3px solid var(--lavender-deep);
+  color: var(--lavender-deep);
+  font-weight: 900;
+  padding: 0 8px;
+}
+
+/* 选项按钮 */
+.options-grid {
+  display: grid;
+  gap: 14px;
+}
+.options-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+.options-grid.cols-1 { grid-template-columns: 1fr; }
+
+.option-btn {
+  background: var(--card-bg);
+  border: 3px solid rgba(255,255,255,0.9);
+  border-radius: var(--radius-mid);
+  padding: 20px 18px;
+  font-family: var(--font-main);
+  font-size: 20px; font-weight: 700;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: all 0.18s;
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  min-height: 72px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.option-btn:active { transform: scale(0.96); }
+.option-btn.correct {
+  background: linear-gradient(135deg, var(--mint) 0%, #00c48c 100%);
+  border-color: var(--mint-deep);
+  color: white;
+  animation: correctPop 0.4s ease;
+}
+.option-btn.wrong {
+  background: linear-gradient(135deg, var(--coral) 0%, var(--coral-deep) 100%);
+  border-color: var(--coral-deep);
+  color: white;
+  animation: wrongShake 0.4s ease;
+}
+.option-btn.reveal {
+  background: linear-gradient(135deg, rgba(6,214,160,0.15), rgba(6,214,160,0.25));
+  border-color: var(--mint);
+}
+@keyframes correctPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+/* 判断题特殊样式 */
+.judge-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+}
+.judge-btn {
+  min-height: 100px;
+  font-size: 22px;
+  border-radius: var(--radius-big);
+  flex-direction: column;
+  gap: 6px;
+}
+.judge-btn .judge-icon { font-size: 40px; }
+
+/* 答题反馈层 */
+.feedback-overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.feedback-overlay.show { opacity: 1; pointer-events: none; }
+
+.feedback-popup {
+  background: var(--card-bg);
+  border-radius: var(--radius-big);
+  padding: 36px 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  text-align: center;
+  transform: scale(0.8);
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  border: 4px solid transparent;
+  min-width: 300px;
+}
+.feedback-overlay.show .feedback-popup {
+  transform: scale(1);
+}
+.feedback-popup.correct-popup { border-color: var(--mint); }
+.feedback-popup.wrong-popup { border-color: var(--coral); }
+.feedback-popup .fp-icon { font-size: 70px; display: block; margin-bottom: 12px; }
+.feedback-popup .fp-title { font-size: 30px; font-weight: 900; margin-bottom: 8px; }
+.feedback-popup.correct-popup .fp-title { color: var(--mint-deep); }
+.feedback-popup.wrong-popup .fp-title { color: var(--coral-deep); }
+.feedback-popup .fp-text { font-size: 18px; color: var(--text-mid); margin-bottom: 18px; }
+.feedback-popup .fp-stars { font-size: 28px; letter-spacing: 6px; }
+
+/* 星星飘散动画 */
+.star-particle {
+  position: fixed;
+  font-size: 28px;
+  pointer-events: none;
+  z-index: 600;
+  animation: starFloat 1.2s ease-out forwards;
+}
+@keyframes starFloat {
+  0% { transform: translate(0,0) scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(360deg); opacity: 0; }
+}
+
+/* ============================================
+   关卡结束界面
+   ============================================ */
+.level-end-screen {
+  display: none; /* shown via JS */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  text-align: center;
+  gap: 20px;
+  min-height: 100%;
+}
+.level-end-screen.active { display: flex; }
+.level-end-screen .le-emoji { font-size: 100px; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes popIn {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+.level-end-screen h2 { font-size: 38px; font-weight: 900; color: var(--text-dark); }
+.level-end-screen .le-stars { font-size: 50px; letter-spacing: 12px; margin: 8px 0; }
+.level-end-screen .le-score { font-size: 22px; color: var(--text-mid); }
+.level-end-screen .le-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+
+/* ============================================
+   勋章页 (Badges Screen)
+   ============================================ */
+#screen-badges {
+  padding: 0 20px 100px;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.badge-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-big);
+  padding: 20px 12px;
+  box-shadow: var(--shadow-card);
+  border: 3px solid rgba(255,255,255,0.9);
+  text-align: center;
+  transition: all 0.2s;
+}
+.badge-card.earned { border-color: var(--sun); }
+.badge-card.locked-badge { opacity: 0.4; filter: grayscale(1); }
+.badge-card .badge-emoji { font-size: 46px; display: block; margin-bottom: 8px; }
+.badge-card .badge-name { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+.badge-card .badge-desc { font-size: 12px; color: var(--text-mid); line-height: 1.4; }
+.badge-card.earned .badge-emoji { animation: badgeSpin 0.6s ease; }
+@keyframes badgeSpin {
+  0% { transform: rotate(-10deg) scale(0.8); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+/* ============================================
+   进度页 (Progress Screen)
+   ============================================ */
+#screen-progress {
+  padding: 0 20px 100px;
+}
+
+.progress-summary {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--lavender) 100%);
+  border-radius: var(--radius-big);
+  padding: 28px 24px;
+  color: white;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 28px rgba(76,201,240,0.35);
+}
+.progress-summary h3 { font-size: 20px; font-weight: 700; margin-bottom: 16px; opacity: 0.9; }
+.ps-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+}
+.ps-stat {
+  text-align: center;
+  background: rgba(255,255,255,0.2);
+  border-radius: var(--radius-mid);
+  padding: 16px 8px;
+}
+.ps-stat .ps-num { font-size: 32px; font-weight: 900; display: block; }
+.ps-stat .ps-label { font-size: 13px; opacity: 0.85; }
+
+.chapter-progress-list { display: flex; flex-direction: column; gap: 14px; }
+.cp-item {
+  background: var(--card-bg);
+  border-radius: var(--radius-mid);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  border: 2px solid rgba(255,255,255,0.9);
+}
+.cp-item .cp-top {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+}
+.cp-item .cp-emoji { font-size: 30px; }
+.cp-item .cp-info h4 { font-size: 17px; font-weight: 800; color: var(--text-dark); }
+.cp-item .cp-info p { font-size: 13px; color: var(--text-mid); }
+.cp-item .cp-stars-row { font-size: 18px; margin-left: auto; }
+.cp-progress { height: 10px; background: rgba(0,0,0,0.08); border-radius: 10px; overflow: hidden; }
+.cp-progress-bar { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--mint), var(--blue)); transition: width 0.5s; }
+
+/* 签到连续记录 */
+.streak-card {
+  background: linear-gradient(135deg, var(--sun) 0%, var(--sun-deep) 100%);
+  border-radius: var(--radius-big);
+  padding: 22px 24px;
+  color: white;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 28px rgba(244,162,38,0.35);
+}
+.streak-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+.streak-days { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.streak-day {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+.streak-day.checked { background: rgba(255,255,255,0.6); }
+.streak-day.today { border: 3px solid white; }
+
+/* ============================================
+   对话框 / 弹窗
+   ============================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+  z-index: 800;
+  display: none; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: white;
+  border-radius: var(--radius-big);
+  padding: 36px 28px;
+  max-width: 440px; width: 100%;
+  text-align: center;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+  animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.modal-box .mo-emoji { font-size: 70px; margin-bottom: 16px; display: block; }
+.modal-box h3 { font-size: 28px; font-weight: 900; color: var(--text-dark); margin-bottom: 12px; }
+.modal-box p { font-size: 18px; color: var(--text-mid); margin-bottom: 24px; line-height: 1.6; }
+.modal-box .mo-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================
+   滚动条美化
+   ============================================ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+/* ============================================
+   响应式：横屏适配
+   ============================================ */
+@media (orientation: landscape) and (max-height: 600px) {
+  .home-hero .hero-emoji { font-size: 50px; }
+  .home-hero h1 { font-size: 26px; }
+  .chapter-grid { grid-template-columns: repeat(4, 1fr); }
+  .quiz-body { padding: 14px 18px; gap: 12px; }
+  .question-card { padding: 18px 20px; }
+  .question-card .q-sentence { font-size: 22px; }
+  .option-btn { font-size: 18px; padding: 16px 14px; min-height: 60px; }
+}
+
+/* iPad Pro (1366×1024) */
+@media (min-width: 1024px) {
+  .chapter-grid { grid-template-columns: repeat(3, 1fr); }
+  .badges-grid { grid-template-columns: repeat(4, 1fr); }
+  .question-card .q-sentence { font-size: 30px; }
+  .option-btn { font-size: 22px; }
+  .btn-big { font-size: 26px; }
+}
+
+/* 超大屏 */
+@media (min-width: 1200px) {
+  .chapter-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ============================================
+   加载/欢迎动画
+   ============================================ */
+#splash {
+  position: fixed; inset: 0;
+  background: linear-gradient(160deg, #e8f4fd 0%, #d4eefa 50%, #ffecd2 100%);
+  z-index: 1000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px;
+  transition: opacity 0.5s;
+}
+#splash.hide { opacity: 0; pointer-events: none; }
+#splash .splash-emoji { font-size: 100px; animation: bounce 1s ease-in-out infinite; }
+#splash h1 {
+  font-size: 42px; font-weight: 900;
+  background: linear-gradient(135deg, var(--coral-deep), var(--lavender-deep));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#splash p { font-size: 20px; color: var(--text-mid); }
+.loading-dots { display: flex; gap: 8px; }
+.loading-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--coral);
+  animation: dotBounce 0.8s ease-in-out infinite;
+}
+.loading-dot:nth-child(2) { animation-delay: 0.15s; background: var(--lavender); }
+.loading-dot:nth-child(3) { animation-delay: 0.3s; background: var(--mint); }
+@keyframes dotBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* 音效波浪 */
+.sound-wave {
+  position: fixed; top: 80px; right: 20px;
+  z-index: 200;
+  display: none;
+  gap: 4px; align-items: center;
+  background: rgba(255,255,255,0.8);
+  border-radius: 20px;
+  padding: 8px 12px;
+}
+.sound-wave.show { display: flex; }
+.sw-bar {
+  width: 4px; border-radius: 2px;
+  background: var(--mint);
+  animation: swAnim 0.6s ease-in-out infinite;
+}
+.sw-bar:nth-child(1) { height: 12px; }
+.sw-bar:nth-child(2) { height: 20px; animation-delay: 0.1s; }
+.sw-bar:nth-child(3) { height: 16px; animation-delay: 0.2s; }
+.sw-bar:nth-child(4) { height: 24px; animation-delay: 0.05s; }
+@keyframes swAnim {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.4); }
+}
+</style>
+</head>
+<body>
+
+<!-- 欢迎启动画面 -->
+<div id="splash">
+  <span class="splash-emoji">🚀</span>
+  <h1>Grammar Galaxy</h1>
+  <p>英语语法星球，出发！</p>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<!-- 云朵背景 -->
+<div class="clouds" id="cloudsContainer"></div>
+
+<!-- 音效波纹 -->
+<div class="sound-wave" id="soundWave">
+  <div class="sw-bar"></div>
+  <div class="sw-bar"></div>
+  <div class="sw-bar"></div>
+  <div class="sw-bar"></div>
+</div>
+
+<!-- 主应用 -->
+<div id="app">
+
+  <!-- ===== 主页 ===== -->
+  <div id="screen-home" class="screen active">
+    <div class="top-bar">
+      <div class="logo">🌟 Grammar Galaxy</div>
+      <div class="stats-row">
+        <div class="stat-chip">⭐ <span id="totalStars">0</span></div>
+        <div class="stat-chip">🔥 <span id="streakCount">0</span>天</div>
+      </div>
+    </div>
+
+    <div class="home-hero">
+      <span class="hero-emoji" id="heroEmoji">🧑‍🚀</span>
+      <h1>你好，小探险家！</h1>
+      <p id="homeGreeting">今天继续学英语语法吧 ✨</p>
+    </div>
+
+    <!-- 每日签到 -->
+    <div id="checkinBanner" class="checkin-banner" onclick="doCheckin()">
+      <div class="cb-left">
+        <h3>📅 每日签到</h3>
+        <p id="checkinText">点击签到，领取今日奖励！</p>
+      </div>
+      <div class="cb-right" id="checkinEmoji">🎁</div>
+    </div>
+
+    <!-- 语法章节 -->
+    <div class="section-title">📚 语法星图</div>
+    <div class="chapter-grid" id="chapterGrid"></div>
+
+    <!-- 底部间距 -->
+    <div style="height: 30px;"></div>
+  </div>
+
+  <!-- ===== 闯关游戏界面 ===== -->
+  <div id="screen-quiz" class="screen">
+    <!-- 题目区 -->
+    <div id="quizGameArea">
+      <div class="quiz-header">
+        <div class="qh-top">
+          <span class="qh-back" onclick="exitQuiz()">◀ 返回</span>
+          <span class="qh-title" id="quizChapterTitle">章节名</span>
+          <span class="qh-lives" id="quizLives">❤️❤️❤️</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="quizProgressBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="quiz-body">
+        <div class="question-card" id="questionCard">
+          <span class="q-type-badge" id="qTypeBadge">选择题</span>
+          <div class="q-sentence" id="qSentence"></div>
+          <div class="q-hint" id="qHint"></div>
+        </div>
+        <div class="options-grid cols-2" id="optionsGrid"></div>
+      </div>
+    </div>
+
+    <!-- 关卡结束界面（覆盖层） -->
+    <div class="level-end-screen" id="levelEndScreen">
+      <span class="le-emoji" id="leEmoji">🏆</span>
+      <h2 id="leTitle">太棒了！</h2>
+      <div class="le-stars" id="leStars">⭐⭐⭐</div>
+      <p class="le-score" id="leScore">答对 8/10 题</p>
+      <p style="font-size:16px; color:var(--text-mid); max-width:280px; line-height:1.6;" id="leMsg"></p>
+      <div class="le-btns">
+        <button class="btn btn-coral btn-big" onclick="retryLevel()">🔄 再试一次</button>
+        <button class="btn btn-primary btn-big" onclick="exitQuiz()">🏠 回主页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 勋章页 ===== -->
+  <div id="screen-badges" class="screen">
+    <div class="top-bar">
+      <div class="logo">🏅 我的勋章</div>
+      <div class="stat-chip">⭐ <span id="badgeStars">0</span></div>
+    </div>
+    <div style="padding: 16px 0 8px; text-align:center;">
+      <p style="font-size:16px; color:var(--text-mid);">收集全部勋章，成为语法大师！</p>
+    </div>
+    <div class="badges-grid" id="badgesGrid"></div>
+  </div>
+
+  <!-- ===== 进度页 ===== -->
+  <div id="screen-progress" class="screen">
+    <div class="top-bar">
+      <div class="logo">📊 学习进度</div>
+    </div>
+    <div style="height:16px;"></div>
+
+    <!-- 连续签到 -->
+    <div class="streak-card" id="streakCard">
+      <h3>🔥 连续签到记录</h3>
+      <div class="streak-days" id="streakDays"></div>
+    </div>
+
+    <!-- 总体数据 -->
+    <div class="progress-summary">
+      <h3>📈 总体数据</h3>
+      <div class="ps-stats">
+        <div class="ps-stat">
+          <span class="ps-num" id="psStars">0</span>
+          <span class="ps-label">⭐ 总星星</span>
+        </div>
+        <div class="ps-stat">
+          <span class="ps-num" id="psCompleted">0</span>
+          <span class="ps-label">✅ 完成章节</span>
+        </div>
+        <div class="ps-stat">
+          <span class="ps-num" id="psAnswered">0</span>
+          <span class="ps-label">📝 答题次数</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 各章节进度 -->
+    <div class="section-title">📚 各章节进度</div>
+    <div class="chapter-progress-list" id="chapterProgressList"></div>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="navigate('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">主页</span>
+    </button>
+    <button class="nav-btn" id="nav-badges" onclick="navigate('badges')">
+      <span class="nav-icon">🏅</span>
+      <span class="nav-label">勋章</span>
+    </button>
+    <button class="nav-btn" id="nav-progress" onclick="navigate('progress')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">进度</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+<!-- 答题反馈浮层 -->
+<div class="feedback-overlay" id="feedbackOverlay">
+  <div class="feedback-popup" id="feedbackPopup">
+    <span class="fp-icon" id="fpIcon">🎉</span>
+    <div class="fp-title" id="fpTitle">答对了！</div>
+    <div class="fp-text" id="fpText"></div>
+    <div class="fp-stars" id="fpStars"></div>
+  </div>
+</div>
+
+<!-- 签到弹窗 -->
+<div class="modal-overlay" id="checkinModal">
+  <div class="modal-box">
+    <span class="mo-emoji" id="checkinModalEmoji">🎁</span>
+    <h3 id="checkinModalTitle">今日签到成功！</h3>
+    <p id="checkinModalText">连续签到 1 天<br/>获得 ⭐×10 奖励！</p>
+    <div class="mo-btns">
+      <button class="btn btn-sun btn-big" onclick="closeCheckinModal()">太棒了！</button>
+    </div>
+  </div>
+</div>
+
+<!-- 解锁章节弹窗 -->
+<div class="modal-overlay" id="unlockModal">
+  <div class="modal-box">
+    <span class="mo-emoji">🔓</span>
+    <h3>新章节解锁！</h3>
+    <p id="unlockModalText">恭喜解锁新章节！<br/>继续加油！🚀</p>
+    <div class="mo-btns">
+      <button class="btn btn-primary btn-big" onclick="closeUnlockModal()">开始挑战！</button>
+    </div>
+  </div>
+</div>
+
+<!-- 勋章解锁弹窗 -->
+<div class="modal-overlay" id="badgeModal">
+  <div class="modal-box">
+    <span class="mo-emoji" id="badgeModalEmoji">🏅</span>
+    <h3>新勋章解锁！</h3>
+    <p id="badgeModalText">你获得了新勋章！</p>
+    <div class="mo-btns">
+      <button class="btn btn-lavender btn-big" onclick="closeBadgeModal()">收下！🎊</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  数据层：题库 & 章节定义
+// ============================================================
+
+/**
+ * 章节列表
+ * unlockStars: 需要多少颗星才能解锁（第一章0）
+ */
+const CHAPTERS = [
+  {
+    id: 'pronouns',
+    title: '人称代词',
+    subtitle: 'I, You, He, She...',
+    emoji: '👤',
+    color: '#ff9ecd',
+    unlockStars: 0,
+    questions: [
+      {
+        type: 'choice',
+        sentence: '___ am a student.',
+        hint: '我 = ?',
+        blank: true,
+        options: ['I', 'He', 'She', 'They'],
+        answer: 0,
+        explanation: '"我" 用 "I"，注意大写！'
+      },
+      {
+        type: 'choice',
+        sentence: '___ is my teacher.',
+        hint: '他 = ? (男性)',
+        blank: true,
+        options: ['I', 'He', 'She', 'We'],
+        answer: 1,
+        explanation: '"他" 用 "He"（男性）'
+      },
+      {
+        type: 'choice',
+        sentence: '___ are good friends.',
+        hint: '他们 = ?',
+        blank: true,
+        options: ['He', 'She', 'I', 'They'],
+        answer: 3,
+        explanation: '"他们/她们" 用 "They"'
+      },
+      {
+        type: 'judge',
+        sentence: '"She is my mother." — 这里 She 指女性，对吗？',
+        hint: '',
+        options: ['✅ 对的！', '❌ 错的！'],
+        answer: 0,
+        explanation: '是的！She 代表女性。'
+      },
+      {
+        type: 'choice',
+        sentence: '___ is a nurse. (她)',
+        hint: '',
+        blank: true,
+        options: ['He', 'It', 'She', 'You'],
+        answer: 2,
+        explanation: '"她" 用 "She"'
+      },
+      {
+        type: 'choice',
+        sentence: '___ are students. (我们)',
+        hint: '',
+        blank: true,
+        options: ['I', 'We', 'They', 'You'],
+        answer: 1,
+        explanation: '"我们" 用 "We"'
+      },
+      {
+        type: 'judge',
+        sentence: '"We is happy." 这个句子正确吗？',
+        hint: '注意动词形式',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: '错误！We 要用 "are"，应该是 "We are happy."'
+      },
+      {
+        type: 'choice',
+        sentence: 'My dog is cute. ___ is black.',
+        hint: '动物/物体 用哪个？',
+        blank: true,
+        options: ['He', 'She', 'It', 'They'],
+        answer: 2,
+        explanation: '动物/物体通常用 "It"'
+      },
+      {
+        type: 'choice',
+        sentence: 'Tom and Jerry are friends. ___ are funny.',
+        hint: '两个人 = ?',
+        blank: true,
+        options: ['He', 'She', 'It', 'They'],
+        answer: 3,
+        explanation: '两个或多个人/物 用 "They"'
+      },
+      {
+        type: 'judge',
+        sentence: '"You is my best friend." 正确吗？',
+        hint: '',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: '错误！You 要用 "are"，应该是 "You are my best friend."'
+      }
+    ]
+  },
+  {
+    id: 'nouns',
+    title: '名词单复数',
+    subtitle: 'cat → cats',
+    emoji: '🐱',
+    color: '#4cc9f0',
+    unlockStars: 8,
+    questions: [
+      {
+        type: 'choice',
+        sentence: 'one cat → two ___',
+        hint: '猫的复数',
+        blank: false,
+        options: ['cat', 'cats', 'cates', 'catss'],
+        answer: 1,
+        explanation: '规则名词复数加 -s，cat → cats'
+      },
+      {
+        type: 'choice',
+        sentence: 'one box → three ___',
+        hint: '以x结尾加什么？',
+        blank: false,
+        options: ['boxs', 'box', 'boxes', 'boxies'],
+        answer: 2,
+        explanation: '以 s/x/ch/sh 结尾加 -es，box → boxes'
+      },
+      {
+        type: 'judge',
+        sentence: '"two childs" 是正确的复数吗？',
+        hint: 'child 的复数是不规则的',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: 'child 是不规则复数，正确是 "children"'
+      },
+      {
+        type: 'choice',
+        sentence: 'one tooth → many ___',
+        hint: '牙齿的复数',
+        blank: false,
+        options: ['tooths', 'teeth', 'toothes', 'tooth'],
+        answer: 1,
+        explanation: 'tooth → teeth，不规则复数'
+      },
+      {
+        type: 'choice',
+        sentence: 'one bus → two ___',
+        hint: '公共汽车的复数',
+        blank: false,
+        options: ['bus', 'buss', 'buses', 'busies'],
+        answer: 2,
+        explanation: '以 s 结尾加 -es，bus → buses'
+      },
+      {
+        type: 'choice',
+        sentence: 'one baby → five ___',
+        hint: '以辅音字母+y结尾',
+        blank: false,
+        options: ['babys', 'babies', 'babyes', 'baby'],
+        answer: 1,
+        explanation: '辅音字母+y 结尾，去 y 加 -ies，baby → babies'
+      },
+      {
+        type: 'judge',
+        sentence: '"three mans" 正确吗？',
+        hint: '',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: 'man 是不规则复数，正确是 "three men"'
+      },
+      {
+        type: 'choice',
+        sentence: 'one knife → two ___',
+        hint: '以fe结尾',
+        blank: false,
+        options: ['knifes', 'knifes', 'knives', 'knifves'],
+        answer: 2,
+        explanation: '以 f/fe 结尾，去 f/fe 加 -ves，knife → knives'
+      },
+      {
+        type: 'choice',
+        sentence: 'one fish → ten ___',
+        hint: '鱼的复数',
+        blank: false,
+        options: ['fishes', 'fishs', 'fish', 'fishies'],
+        answer: 2,
+        explanation: 'fish 的复数仍是 fish（不变）'
+      },
+      {
+        type: 'judge',
+        sentence: '"two apples" 正确吗？',
+        hint: '',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 0,
+        explanation: '是的！apple → apples，规则复数加 -s'
+      }
+    ]
+  },
+  {
+    id: 'be-verbs',
+    title: 'Be 动词',
+    subtitle: 'am / is / are',
+    emoji: '🔗',
+    color: '#06d6a0',
+    unlockStars: 20,
+    questions: [
+      {
+        type: 'choice',
+        sentence: 'I ___ happy today.',
+        hint: 'I + ?',
+        blank: true,
+        options: ['am', 'is', 'are', 'be'],
+        answer: 0,
+        explanation: 'I + am，这是固定搭配！'
+      },
+      {
+        type: 'choice',
+        sentence: 'She ___ a doctor.',
+        hint: 'She / He / It + ?',
+        blank: true,
+        options: ['am', 'is', 'are', 'be'],
+        answer: 1,
+        explanation: 'He/She/It + is'
+      },
+      {
+        type: 'choice',
+        sentence: 'We ___ classmates.',
+        hint: 'We / You / They + ?',
+        blank: true,
+        options: ['am', 'is', 'are', 'be'],
+        answer: 2,
+        explanation: 'We/You/They + are'
+      },
+      {
+        type: 'judge',
+        sentence: '"He are my brother." 正确吗？',
+        hint: '',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: '错误！He + is，应该是 "He is my brother."'
+      },
+      {
+        type: 'choice',
+        sentence: 'The books ___ on the desk.',
+        hint: '复数名词 + ?',
+        blank: true,
+        options: ['am', 'is', 'are', 'be'],
+        answer: 2,
+        explanation: '复数名词 books + are'
+      },
+      {
+        type: 'choice',
+        sentence: 'You ___ very kind.',
+        hint: '',
+        blank: true,
+        options: ['am', 'is', 'are', 'be'],
+        answer: 2,
+        explanation: 'You + are（无论单复数）'
+      },
+      {
+        type: 'judge',
+        sentence: '"I am a student." 正确吗？',
+        hint: '',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 0,
+        explanation: '完全正确！I + am，句子完美！'
+      },
+      {
+        type: 'choice',
+        sentence: 'It ___ a sunny day.',
+        hint: '',
+        blank: true,
+        options: ['am', 'is', 'are', 'be'],
+        answer: 1,
+        explanation: 'It + is'
+      },
+      {
+        type: 'choice',
+        sentence: 'Tom and Mary ___ twins.',
+        hint: '两个人=复数',
+        blank: true,
+        options: ['am', 'is', 'are', 'be'],
+        answer: 2,
+        explanation: 'Tom and Mary（两个人）= 复数，用 are'
+      },
+      {
+        type: 'judge',
+        sentence: '"They is good students." 正确吗？',
+        hint: '',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: '错误！They + are，应该是 "They are good students."'
+      }
+    ]
+  },
+  {
+    id: 'present-simple',
+    title: '一般现在时',
+    subtitle: 'She likes cats.',
+    emoji: '⏰',
+    color: '#ffd166',
+    unlockStars: 36,
+    questions: [
+      {
+        type: 'choice',
+        sentence: 'She ___ (like) cats.',
+        hint: '第三人称单数+?',
+        blank: true,
+        options: ['like', 'likes', 'liking', 'liked'],
+        answer: 1,
+        explanation: '第三人称单数（She）动词加 -s，like → likes'
+      },
+      {
+        type: 'choice',
+        sentence: 'He ___ (go) to school every day.',
+        hint: '以o结尾加?',
+        blank: true,
+        options: ['go', 'goes', 'gos', 'going'],
+        answer: 1,
+        explanation: 'go → goes（加-es）'
+      },
+      {
+        type: 'judge',
+        sentence: '"I plays football." 正确吗？',
+        hint: 'I 是第一人称',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: '错误！I 用原形，应该是 "I play football."'
+      },
+      {
+        type: 'choice',
+        sentence: 'She ___ (study) hard.',
+        hint: '辅音+y结尾',
+        blank: true,
+        options: ['studys', 'study', 'studies', 'studyes'],
+        answer: 2,
+        explanation: '辅音+y结尾，去y加-ies，study → studies'
+      },
+      {
+        type: 'choice',
+        sentence: 'We ___ (play) basketball on weekends.',
+        hint: 'We 是哪种人称？',
+        blank: true,
+        options: ['plays', 'playing', 'play', 'played'],
+        answer: 2,
+        explanation: 'We 不是第三人称单数，用原形 play'
+      },
+      {
+        type: 'choice',
+        sentence: 'My father ___ (read) books at night.',
+        hint: '第三人称单数',
+        blank: true,
+        options: ['read', 'reads', 'reades', 'reading'],
+        answer: 1,
+        explanation: 'My father = 第三人称单数，read → reads'
+      },
+      {
+        type: 'judge',
+        sentence: '"She watchs TV every evening." 正确吗？',
+        hint: 'watch 以ch结尾',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: '错误！watch 以ch结尾加-es，应是 "She watches TV."'
+      },
+      {
+        type: 'choice',
+        sentence: 'He ___ (have) a cute dog.',
+        hint: 'have 的第三人称单数很特殊！',
+        blank: true,
+        options: ['have', 'haves', 'has', 'having'],
+        answer: 2,
+        explanation: 'have → has，不规则变化！'
+      },
+      {
+        type: 'choice',
+        sentence: 'They ___ (come) from China.',
+        hint: 'They 不是第三人称单数',
+        blank: true,
+        options: ['comes', 'coming', 'come', 'comed'],
+        answer: 2,
+        explanation: 'They + 动词原形，come 不变'
+      },
+      {
+        type: 'judge',
+        sentence: '"Birds flys south in winter." 正确吗？',
+        hint: 'Birds = 复数',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 1,
+        explanation: '错误！Birds是复数，用原形 fly，应是 "Birds fly south."'
+      }
+    ]
+  },
+  {
+    id: 'prepositions',
+    title: '基础介词',
+    subtitle: 'in, on, at, under...',
+    emoji: '📍',
+    color: '#c77dff',
+    unlockStars: 55,
+    questions: [
+      {
+        type: 'choice',
+        sentence: 'The book is ___ the desk.',
+        hint: '书在桌子上面',
+        blank: true,
+        options: ['in', 'on', 'under', 'behind'],
+        answer: 1,
+        explanation: '"在…上面" 用 on'
+      },
+      {
+        type: 'choice',
+        sentence: 'The cat is ___ the box.',
+        hint: '猫在盒子里面',
+        blank: true,
+        options: ['on', 'behind', 'in', 'above'],
+        answer: 2,
+        explanation: '"在…里面" 用 in'
+      },
+      {
+        type: 'choice',
+        sentence: 'My birthday is ___ July.',
+        hint: '月份前用哪个介词？',
+        blank: true,
+        options: ['at', 'on', 'in', 'by'],
+        answer: 2,
+        explanation: '月份/年份/季节前用 in'
+      },
+      {
+        type: 'choice',
+        sentence: 'School starts ___ Monday.',
+        hint: '具体某天用哪个？',
+        blank: true,
+        options: ['in', 'at', 'on', 'by'],
+        answer: 2,
+        explanation: '星期/具体日期前用 on'
+      },
+      {
+        type: 'judge',
+        sentence: '"I wake up at 7 o\'clock." 正确吗？',
+        hint: '时刻前用哪个介词？',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 0,
+        explanation: '正确！具体时刻前用 at'
+      },
+      {
+        type: 'choice',
+        sentence: 'The dog is ___ the chair.',
+        hint: '狗在椅子下面',
+        blank: true,
+        options: ['on', 'in', 'under', 'above'],
+        answer: 2,
+        explanation: '"在…下面" 用 under'
+      },
+      {
+        type: 'choice',
+        sentence: 'She lives ___ Beijing.',
+        hint: '城市/国家前用哪个？',
+        blank: true,
+        options: ['at', 'on', 'in', 'by'],
+        answer: 2,
+        explanation: '城市/国家/地区前用 in'
+      },
+      {
+        type: 'judge',
+        sentence: '"The picture is on the wall." 正确吗？',
+        hint: '图片在墙上',
+        options: ['✅ 正确', '❌ 错误'],
+        answer: 0,
+        explanation: '正确！on 表示在表面上，图片挂在墙上用 on'
+      },
+      {
+        type: 'choice',
+        sentence: 'We meet ___ noon.',
+        hint: '中午/早上/晚上',
+        blank: true,
+        options: ['on', 'in', 'at', 'by'],
+        answer: 2,
+        explanation: '"at noon/night/midnight" 时间点用 at'
+      },
+      {
+        type: 'choice',
+        sentence: 'The school is ___ the park.',
+        hint: '学校在公园旁边',
+        blank: true,
+        options: ['in', 'on', 'under', 'next to'],
+        answer: 3,
+        explanation: '"在…旁边/隔壁" 用 next to'
+      }
+    ]
+  }
+];
+
+/**
+ * 勋章定义
+ */
+const BADGES = [
+  { id: 'first_correct', emoji: '🌱', name: '初露锋芒', desc: '答对第一道题', condition: (s) => s.totalCorrect >= 1 },
+  { id: 'streak3', emoji: '🔥', name: '三日连续', desc: '连续签到3天', condition: (s) => s.maxStreak >= 3 },
+  { id: 'chapter1', emoji: '👤', name: '代词达人', desc: '完成人称代词章节', condition: (s) => s.chapterBest['pronouns'] >= 1 },
+  { id: 'chapter2', emoji: '🐱', name: '复数专家', desc: '完成名词单复数章节', condition: (s) => s.chapterBest['nouns'] >= 1 },
+  { id: 'chapter3', emoji: '🔗', name: 'Be动词王', desc: '完成Be动词章节', condition: (s) => s.chapterBest['be-verbs'] >= 1 },
+  { id: 'chapter4', emoji: '⏰', name: '时态高手', desc: '完成一般现在时章节', condition: (s) => s.chapterBest['present-simple'] >= 1 },
+  { id: 'chapter5', emoji: '📍', name: '介词达人', desc: '完成基础介词章节', condition: (s) => s.chapterBest['prepositions'] >= 1 },
+  { id: 'perfectScore', emoji: '💯', name: '完美答题', desc: '某章节答题全对', condition: (s) => s.perfectRuns >= 1 },
+  { id: 'stars30', emoji: '⭐', name: '星光璀璨', desc: '累计获得30颗星', condition: (s) => s.totalStars >= 30 },
+  { id: 'stars80', emoji: '🌟', name: '星际旅行者', desc: '累计获得80颗星', condition: (s) => s.totalStars >= 80 },
+  { id: 'allChapters', emoji: '🏆', name: '语法大师', desc: '完成所有5个章节', condition: (s) => Object.keys(s.chapterBest).length >= 5 },
+  { id: 'streak7', emoji: '💎', name: '钻石坚持', desc: '连续签到7天', condition: (s) => s.maxStreak >= 7 }
+];
+
+// ============================================================
+//  存储层：localStorage 封装
+// ============================================================
+const SAVE_KEY = 'grammarGalaxyV1';
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return createDefaultSave();
+}
+
+function createDefaultSave() {
+  return {
+    totalStars: 0,
+    totalCorrect: 0,
+    totalAnswered: 0,
+    perfectRuns: 0,
+    chapterBest: {},      // chapterId -> bestStars (1-3)
+    chapterProgress: {},  // chapterId -> highest questionIndex completed
+    checkinDates: [],     // ['2024-01-01', ...]
+    currentStreak: 0,
+    maxStreak: 0,
+    earnedBadges: [],
+    lastPlayDate: null
+  };
+}
+
+function persist(save) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  } catch(e) {}
+}
+
+// ============================================================
+//  全局状态
+// ============================================================
+let save = loadSave();
+let currentScreen = 'home';
+
+// 当前游戏状态
+let quiz = {
+  chapterId: null,
+  questions: [],
+  currentIdx: 0,
+  lives: 3,
+  score: 0,
+  wrongCount: 0,
+  answered: false
+};
+
+// ============================================================
+//  工具函数
+// ============================================================
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function isCheckedInToday() {
+  return save.checkinDates.includes(today());
+}
+
+function starsForScore(correct, total) {
+  const ratio = correct / total;
+  if (ratio >= 0.9) return 3;
+  if (ratio >= 0.6) return 2;
+  return 1;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ============================================================
+//  音效（Web Audio API，离线可用）
+// ============================================================
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+  return audioCtx;
+}
+
+function playTone(freq, type, duration, gainVal) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(gainVal || 0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playCorrectSound() {
+  playTone(523, 'sine', 0.12, 0.2);
+  setTimeout(() => playTone(659, 'sine', 0.12, 0.2), 100);
+  setTimeout(() => playTone(784, 'sine', 0.18, 0.2), 200);
+  showSoundWave();
+}
+function playWrongSound() {
+  playTone(300, 'sawtooth', 0.08, 0.15);
+  setTimeout(() => playTone(260, 'sawtooth', 0.12, 0.15), 80);
+  showSoundWave();
+}
+function playClickSound() {
+  playTone(440, 'sine', 0.06, 0.1);
+}
+function playFanfare() {
+  [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f,'sine',0.2,0.18), i*120));
+  showSoundWave();
+}
+
+function showSoundWave() {
+  const sw = document.getElementById('soundWave');
+  sw.classList.add('show');
+  setTimeout(() => sw.classList.remove('show'), 800);
+}
+
+// ============================================================
+//  星星飘散粒子
+// ============================================================
+function spawnStars(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const star = document.createElement('div');
+    star.className = 'star-particle';
+    star.textContent = ['⭐','✨','🌟'][Math.floor(Math.random()*3)];
+    const dx = (Math.random() - 0.5) * 300;
+    const dy = -(Math.random() * 200 + 80);
+    star.style.cssText = `left:${x}px; top:${y}px; --dx:${dx}px; --dy:${dy}px;`;
+    document.body.appendChild(star);
+    setTimeout(() => star.remove(), 1200);
+  }
+}
+
+// ============================================================
+//  导航
+// ============================================================
+function navigate(screen) {
+  playClickSound();
+  // 隐藏所有页面
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+  // 显示目标页面
+  document.getElementById(`screen-${screen}`).classList.add('active');
+  const navBtn = document.getElementById(`nav-${screen}`);
+  if (navBtn) navBtn.classList.add('active');
+  currentScreen = screen;
+
+  // 更新页面数据
+  if (screen === 'home') renderHome();
+  if (screen === 'badges') renderBadges();
+  if (screen === 'progress') renderProgress();
+}
+
+// ============================================================
+//  主页渲染
+// ============================================================
+function renderHome() {
+  document.getElementById('totalStars').textContent = save.totalStars;
+  document.getElementById('streakCount').textContent = save.currentStreak;
+
+  // 问候语
+  const h = new Date().getHours();
+  let greet = '今天继续学英语语法吧 ✨';
+  if (h < 12) greet = '早上好！开始今天的学习吧 ☀️';
+  else if (h < 18) greet = '下午好！继续加油 💪';
+  else greet = '晚上好！睡前学一下吧 🌙';
+  document.getElementById('homeGreeting').textContent = greet;
+
+  // 签到按钮
+  const banner = document.getElementById('checkinBanner');
+  const checkinText = document.getElementById('checkinText');
+  const checkinEmoji = document.getElementById('checkinEmoji');
+  if (isCheckedInToday()) {
+    banner.classList.add('done');
+    checkinText.textContent = `今日已签到 ✅ 连续 ${save.currentStreak} 天`;
+    checkinEmoji.textContent = '✅';
+    banner.onclick = null;
+  } else {
+    banner.classList.remove('done');
+    checkinText.textContent = '点击签到，领取今日奖励！';
+    checkinEmoji.textContent = '🎁';
+    banner.onclick = doCheckin;
+  }
+
+  // 章节列表
+  renderChapterGrid();
+}
+
+function renderChapterGrid() {
+  const grid = document.getElementById('chapterGrid');
+  grid.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const unlocked = save.totalStars >= ch.unlockStars;
+    const best = save.chapterBest[ch.id] || 0;
+    const progress = save.chapterProgress[ch.id] || 0;
+    const progressPct = Math.round((progress / ch.questions.length) * 100);
+    const stars = '⭐'.repeat(best) + '☆'.repeat(3 - best);
+
+    const card = document.createElement('div');
+    card.className = `chapter-card ${!unlocked ? 'locked' : ''} ${best > 0 ? 'completed' : ''}`;
+    card.style.borderColor = best > 0 ? ch.color : 'transparent';
+    card.innerHTML = `
+      ${!unlocked ? '<span class="lock-icon">🔒</span>' : ''}
+      <span class="ch-emoji">${ch.emoji}</span>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-subtitle">${ch.subtitle}</div>
+      <div class="ch-stars">${stars}</div>
+      ${unlocked ? `
+        <div class="ch-progress">
+          <div class="ch-progress-bar" style="width:${progressPct}%"></div>
+        </div>
+      ` : `<div style="font-size:13px;color:#b2bec3;margin-top:8px;">需要⭐×${ch.unlockStars}</div>`}
+    `;
+    if (unlocked) {
+      card.onclick = () => startChapter(ch.id);
+    }
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+//  每日签到
+// ============================================================
+function doCheckin() {
+  if (isCheckedInToday()) return;
+  playFanfare();
+
+  const todayStr = today();
+  save.checkinDates.push(todayStr);
+
+  // 计算连续天数
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
+
+  if (save.checkinDates.includes(yStr)) {
+    save.currentStreak++;
+  } else {
+    save.currentStreak = 1;
+  }
+  save.maxStreak = Math.max(save.maxStreak, save.currentStreak);
+
+  // 奖励星星（连续越久奖励越多）
+  const reward = Math.min(5 + save.currentStreak * 2, 20);
+  save.totalStars += reward;
+  save.lastPlayDate = todayStr;
+  persist(save);
+
+  // 显示弹窗
+  const modal = document.getElementById('checkinModal');
+  const emojiEl = document.getElementById('checkinModalEmoji');
+  const titleEl = document.getElementById('checkinModalTitle');
+  const textEl = document.getElementById('checkinModalText');
+
+  let emoji = '🎁';
+  if (save.currentStreak >= 7) emoji = '💎';
+  else if (save.currentStreak >= 3) emoji = '🔥';
+  emojiEl.textContent = emoji;
+  titleEl.textContent = `第 ${save.currentStreak} 天签到成功！`;
+  textEl.innerHTML = `连续签到 <strong>${save.currentStreak}</strong> 天<br/>获得 ⭐×${reward} 奖励！`;
+  modal.classList.add('show');
+
+  // 粒子
+  spawnStars(window.innerWidth / 2, window.innerHeight / 2, 10);
+  checkBadges();
+}
+
+function closeCheckinModal() {
+  document.getElementById('checkinModal').classList.remove('show');
+  renderHome();
+}
+
+// ============================================================
+//  闯关游戏逻辑
+// ============================================================
+function startChapter(chapterId) {
+  playClickSound();
+  const chapter = CHAPTERS.find(c => c.id === chapterId);
+  if (!chapter) return;
+  if (save.totalStars < chapter.unlockStars) return;
+
+  // 初始化游戏状态
+  quiz.chapterId = chapterId;
+  quiz.questions = shuffleArray([...chapter.questions]);
+  quiz.currentIdx = 0;
+  quiz.lives = 3;
+  quiz.score = 0;
+  quiz.wrongCount = 0;
+  quiz.answered = false;
+
+  document.getElementById('quizChapterTitle').textContent = chapter.emoji + ' ' + chapter.title;
+
+  // 隐藏结束界面，显示题目
+  document.getElementById('levelEndScreen').classList.remove('active');
+  document.getElementById('quizGameArea').style.display = '';
+
+  // 切换到游戏页面
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-quiz').classList.add('active');
+  currentScreen = 'quiz';
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quiz.questions[quiz.currentIdx];
+  if (!q) { endLevel(); return; }
+
+  quiz.answered = false;
+
+  // 更新生命值
+  document.getElementById('quizLives').textContent = '❤️'.repeat(quiz.lives) + '🖤'.repeat(3 - quiz.lives);
+
+  // 进度条
+  const pct = (quiz.currentIdx / quiz.questions.length) * 100;
+  document.getElementById('quizProgressBar').style.width = pct + '%';
+
+  // 题型标签
+  const badge = document.getElementById('qTypeBadge');
+  badge.textContent = q.type === 'judge' ? '🤔 判断题' : '📝 选择题';
+
+  // 句子
+  const sentenceEl = document.getElementById('qSentence');
+  if (q.blank) {
+    sentenceEl.innerHTML = q.sentence.replace('___', '<span class="q-blank">___</span>');
+  } else {
+    sentenceEl.textContent = q.sentence;
+  }
+
+  // 提示
+  document.getElementById('qHint').textContent = q.hint || '';
+
+  // 选项
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+
+  if (q.type === 'judge') {
+    grid.className = 'options-grid cols-2';
+  } else {
+    grid.className = 'options-grid cols-2';
+  }
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = `option-btn ${q.type === 'judge' ? 'judge-btn' : ''}`;
+    if (q.type === 'judge') {
+      const icons = ['✅', '❌'];
+      btn.innerHTML = `<span class="judge-icon">${icons[idx]}</span>${opt.replace('✅ ', '').replace('❌ ', '')}`;
+    } else {
+      btn.textContent = opt;
+    }
+    btn.onclick = () => handleAnswer(idx, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function handleAnswer(selectedIdx, btn) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+
+  const q = quiz.questions[quiz.currentIdx];
+  const isCorrect = selectedIdx === q.answer;
+  const allBtns = document.querySelectorAll('.option-btn');
+
+  // 标记按钮
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  allBtns[q.answer].classList.add(isCorrect ? 'correct' : 'reveal');
+
+  if (isCorrect) {
+    quiz.score++;
+    save.totalCorrect++;
+    save.totalAnswered++;
+    playCorrectSound();
+    showFeedback(true, q.explanation);
+    spawnStars(btn.getBoundingClientRect().left + btn.offsetWidth/2,
+               btn.getBoundingClientRect().top, 5);
+  } else {
+    quiz.wrongCount++;
+    quiz.lives--;
+    save.totalAnswered++;
+    playWrongSound();
+    showFeedback(false, q.explanation);
+  }
+
+  persist(save);
+  checkBadges();
+
+  // 自动下一题
+  setTimeout(() => {
+    hideFeedback();
+    quiz.currentIdx++;
+
+    if (quiz.lives <= 0) {
+      // 生命耗尽
+      endLevel();
+    } else if (quiz.currentIdx >= quiz.questions.length) {
+      endLevel();
+    } else {
+      renderQuestion();
+    }
+  }, 1800);
+}
+
+function showFeedback(correct, explanation) {
+  const overlay = document.getElementById('feedbackOverlay');
+  const popup = document.getElementById('feedbackPopup');
+  const icon = document.getElementById('fpIcon');
+  const title = document.getElementById('fpTitle');
+  const text = document.getElementById('fpText');
+  const stars = document.getElementById('fpStars');
+
+  popup.className = `feedback-popup ${correct ? 'correct-popup' : 'wrong-popup'}`;
+  icon.textContent = correct ? ['🎉','🌟','🎊','🥳','👏'][Math.floor(Math.random()*5)] : ['😅','💪','🤔','📖'][Math.floor(Math.random()*4)];
+  title.textContent = correct ? ['答对了！太棒了！','完全正确！','超级棒！','厉害！'][Math.floor(Math.random()*4)] : ['再想想哦！','不对哦！加油！','继续努力！'][Math.floor(Math.random()*3)];
+  text.textContent = explanation || '';
+  stars.textContent = correct ? '⭐⭐⭐' : '';
+
+  overlay.classList.add('show');
+}
+
+function hideFeedback() {
+  document.getElementById('feedbackOverlay').classList.remove('show');
+}
+
+function endLevel() {
+  const chapter = CHAPTERS.find(c => c.id === quiz.chapterId);
+  const total = quiz.questions.length;
+  const correct = quiz.score;
+  const stars = starsForScore(correct, total);
+
+  // 更新存档
+  const prevBest = save.chapterBest[quiz.chapterId] || 0;
+  if (stars > prevBest) {
+    save.chapterBest[quiz.chapterId] = stars;
+    // 更新进度（解锁下一章节）
+  }
+  save.chapterProgress[quiz.chapterId] = Math.max(save.chapterProgress[quiz.chapterId] || 0, correct);
+
+  // 星星奖励
+  const starReward = correct * 2 + stars * 5;
+  save.totalStars += starReward;
+  if (correct === total) save.perfectRuns++;
+  persist(save);
+
+  // 检查新章节解锁
+  let newUnlock = null;
+  CHAPTERS.forEach(ch => {
+    if (ch.unlockStars > 0 && save.totalStars >= ch.unlockStars && !save.chapterBest[ch.id]) {
+      const prevStars = save.totalStars - starReward;
+      if (prevStars < ch.unlockStars) newUnlock = ch;
+    }
+  });
+
+  checkBadges();
+
+  // 显示结束画面
+  document.getElementById('quizGameArea').style.display = 'none';
+  const endScreen = document.getElementById('levelEndScreen');
+  endScreen.classList.add('active');
+
+  const won = quiz.lives > 0;
+  document.getElementById('leEmoji').textContent = won ? (stars === 3 ? '🏆' : '🎉') : '💪';
+  document.getElementById('leTitle').textContent = won ? (stars === 3 ? '完美！满分！' : '很棒！过关了！') : '继续加油！';
+  document.getElementById('leStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  document.getElementById('leScore').textContent = `答对 ${correct}/${total} 题，获得 ⭐×${starReward}`;
+  document.getElementById('leMsg').textContent = won
+    ? ['太厉害了！你是语法小天才！🌟', '非常棒！继续努力，成为语法大师！💪', '做得很好！再练习一下，更上一层楼！📚'][stars-1]
+    : '生命耗尽了，不要气馁！多练习就能成功！🌈';
+
+  if (won) playFanfare();
+
+  // 延迟显示解锁弹窗
+  if (newUnlock) {
+    setTimeout(() => {
+      document.getElementById('unlockModalText').innerHTML = `🎉 新章节解锁！<br/><strong>${newUnlock.emoji} ${newUnlock.title}</strong><br/>继续加油！🚀`;
+      document.getElementById('unlockModal').classList.add('show');
+    }, 1000);
+  }
+}
+
+function retryLevel() {
+  playClickSound();
+  startChapter(quiz.chapterId);
+}
+
+function exitQuiz() {
+  playClickSound();
+  navigate('home');
+}
+
+function closeUnlockModal() {
+  document.getElementById('unlockModal').classList.remove('show');
+}
+
+// ============================================================
+//  勋章页渲染
+// ============================================================
+function renderBadges() {
+  document.getElementById('badgeStars').textContent = save.totalStars;
+  const grid = document.getElementById('badgesGrid');
+  grid.innerHTML = '';
+  BADGES.forEach(badge => {
+    const earned = save.earnedBadges.includes(badge.id);
+    const card = document.createElement('div');
+    card.className = `badge-card ${earned ? 'earned' : 'locked-badge'}`;
+    card.innerHTML = `
+      <span class="badge-emoji">${badge.emoji}</span>
+      <div class="badge-name">${badge.name}</div>
+      <div class="badge-desc">${badge.desc}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+//  进度页渲染
+// ============================================================
+function renderProgress() {
+  document.getElementById('psStars').textContent = save.totalStars;
+  document.getElementById('psCompleted').textContent = Object.keys(save.chapterBest).length;
+  document.getElementById('psAnswered').textContent = save.totalAnswered;
+
+  // 连续签到显示（最近7天）
+  const daysEl = document.getElementById('streakDays');
+  daysEl.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const checked = save.checkinDates.includes(dStr);
+    const isToday = i === 0;
+    const day = document.createElement('div');
+    day.className = `streak-day ${checked ? 'checked' : ''} ${isToday ? 'today' : ''}`;
+    day.textContent = checked ? '✅' : (isToday ? '📅' : String(d.getDate()));
+    daysEl.appendChild(day);
+  }
+
+  // 章节进度列表
+  const list = document.getElementById('chapterProgressList');
+  list.innerHTML = '';
+  CHAPTERS.forEach(ch => {
+    const best = save.chapterBest[ch.id] || 0;
+    const progress = save.chapterProgress[ch.id] || 0;
+    const unlocked = save.totalStars >= ch.unlockStars;
+    const pct = Math.round((progress / ch.questions.length) * 100);
+    const stars = '⭐'.repeat(best) + '☆'.repeat(3 - best);
+
+    const item = document.createElement('div');
+    item.className = 'cp-item';
+    item.innerHTML = `
+      <div class="cp-top">
+        <span class="cp-emoji">${ch.emoji}</span>
+        <div class="cp-info">
+          <h4>${ch.title}</h4>
+          <p>${ch.subtitle} · ${unlocked ? (best > 0 ? `最佳 ${best}/3 星` : '未完成') : `🔒 需要⭐×${ch.unlockStars}`}</p>
+        </div>
+        <div class="cp-stars-row">${stars}</div>
+      </div>
+      ${unlocked ? `
+        <div class="cp-progress">
+          <div class="cp-progress-bar" style="width:${pct}%"></div>
+        </div>
+      ` : ''}
+    `;
+    list.appendChild(item);
+  });
+}
+
+// ============================================================
+//  勋章检查
+// ============================================================
+function checkBadges() {
+  let newBadge = null;
+  BADGES.forEach(badge => {
+    if (!save.earnedBadges.includes(badge.id)) {
+      if (badge.condition(save)) {
+        save.earnedBadges.push(badge.id);
+        newBadge = badge;
+      }
+    }
+  });
+  persist(save);
+  if (newBadge) {
+    setTimeout(() => showBadgeModal(newBadge), 500);
+  }
+}
+
+function showBadgeModal(badge) {
+  document.getElementById('badgeModalEmoji').textContent = badge.emoji;
+  document.getElementById('badgeModalText').innerHTML = `你获得了「<strong>${badge.name}</strong>」勋章！<br/>${badge.desc}`;
+  document.getElementById('badgeModal').classList.add('show');
+  playFanfare();
+  spawnStars(window.innerWidth/2, window.innerHeight/2, 8);
+}
+
+function closeBadgeModal() {
+  document.getElementById('badgeModal').classList.remove('show');
+}
+
+// ============================================================
+//  云朵背景生成
+// ============================================================
+function generateClouds() {
+  const container = document.getElementById('cloudsContainer');
+  for (let i = 0; i < 5; i++) {
+    const cloud = document.createElement('div');
+    const w = 80 + Math.random() * 120;
+    const h = w * 0.4;
+    const top = Math.random() * 40;
+    const dur = 25 + Math.random() * 30;
+    const delay = -Math.random() * dur;
+    const opacity = 0.4 + Math.random() * 0.4;
+    cloud.className = 'cloud';
+    cloud.style.cssText = `
+      width:${w}px; height:${h}px;
+      top:${top}%;
+      opacity:${opacity};
+      animation-duration:${dur}s;
+      animation-delay:${delay}s;
+    `;
+    cloud.style.setProperty('--cloud-y', `${top}%`);
+    container.appendChild(cloud);
+  }
+}
+
+// ============================================================
+//  启动序列
+// ============================================================
+function init() {
+  generateClouds();
+
+  // 更新签到连续天数（检查昨天是否签到）
+  if (save.checkinDates.length > 0 && !isCheckedInToday()) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
+    if (!save.checkinDates.includes(yStr)) {
+      // 断签了，重置连续天数
+      save.currentStreak = 0;
+      persist(save);
+    }
+  }
+
+  renderHome();
+
+  // 隐藏启动画面
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+    }, 500);
+  }, 1600);
+}
+
+// DOM 加载完成后启动
+document.addEventListener('DOMContentLoaded', init);
+
+// 防止 iOS 橡皮筋效果
+document.addEventListener('touchmove', (e) => {
+  if (e.target === document.body) e.preventDefault();
+}, { passive: false });
+
+// 全屏支持（点击标题可全屏）
+document.querySelector('#splash h1')?.addEventListener('click', () => {
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen();
+  }
+});
+</script>
+</body>
+</html>
